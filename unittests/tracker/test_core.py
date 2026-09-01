@@ -431,6 +431,12 @@ def test_store_gewijzigd():
     assert event.actie == actie
     assert event.starter == user
     assert event.text == 'rubriek gewijzigd in "waarde"'
+    assert testee.store_gewijzigd('rubriek', 'waarde', [], actie, user, 'vorige') == ['rubriek']
+    assert len(list(actie.events.all())) == 2
+    event = list(actie.events.all())[1]
+    assert event.actie == actie
+    assert event.starter == user
+    assert event.text == 'rubriek gewijzigd in "waarde", was "vorige"'
 
 
 def test_is_system_event():

@@ -802,18 +802,18 @@ def wijzig_detail(request, project, actie, event=None):
             msg = "Actie herleefd"
             store_event(msg, actie, request.user)
         if actie.about != over:
-            mld = store_gewijzigd('onderwerp', str(actie.about), mld, actie, request.user)
+            mld = store_gewijzigd('onderwerp', actie.about, mld, actie, request.user, over)
         if actie.title != wat:
-            mld = store_gewijzigd('titel', str(actie.title), mld, actie, request.user)
+            mld = store_gewijzigd('titel', actie.title, mld, actie, request.user, wat)
         if actie.behandelaar != wie:
-            mld = store_gewijzigd('behandelaar', str(actie.behandelaar), mld, actie, request.user)
+            mld = store_gewijzigd('behandelaar', actie.behandelaar, mld, actie, request.user)
         if actie.melding != waarom:
             store_event("Meldingtekst aangepast", actie, request.user)
             mld.append("meldingtekst")
     if actie.soort != srt:
-        mld = store_gewijzigd('categorie', str(actie.soort), mld, actie, request.user)
+        mld = store_gewijzigd('categorie', actie.soort, mld, actie, request.user)
     if actie.status != stat:
-        mld = store_gewijzigd('status', str(actie.status), mld, actie, request.user)
+        mld = store_gewijzigd('status', actie.status, mld, actie, request.user)
     if actie.arch != oldarch and actie.arch:
         msg = f"Actie {actie.nummer} gearchiveerd"
         store_event(msg, actie, request.user)
@@ -1262,10 +1262,13 @@ def store_event(msg, actie, user):
     my.Event.objects.create(actie=actie, starter=user, text=msg)
 
 
-def store_gewijzigd(msg, txt, mld, actie, user):
+def store_gewijzigd(msg, txt, mld, actie, user, old=''):
     """Maak nieuw standaard event (rubriek X is gewijzigd)
     """
-    store_event(f'{msg} gewijzigd in "{txt}"', actie, user)
+    text = f'{msg} gewijzigd in "{txt}"'
+    if old:
+        text += f', was "{old}"'
+    store_event(text, actie, user)
     mld.append(msg)
     return mld
 
