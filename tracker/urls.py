@@ -7,6 +7,7 @@ from . import views
 urlpatterns = [
     path('', views.index, name='index'),
     path('msg/<msg>/', views.index, name='index_with_message'),
+    path('recent/', views.recent, name='recent'),
     path('new/', views.new_project, name='new'),
     path('add/', views.add_project, name='add'),
     # path('addext/', views.add_from_doctool, name='add_from_doctool'),

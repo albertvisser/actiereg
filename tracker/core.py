@@ -107,6 +107,23 @@ def add_users(project, user_list):
         my.Worker.objects.create(project=project, assigned=user)
 
 
+def build_pagedata_for_recent_list(request, message):
+    """bouw het scherm voor de open-acties lijst op
+    """
+    msg = ""  # get_appropriate_login_message(request.user, 'recent')
+    page_data = {'name': 'ActieReg',
+                 'title': "Recent Issues",
+                 'page_titel': "recent list",
+                 'message': message,
+                 'msg': msg}
+    data = my.Actie.objects.filter(arch=False).order_by('-gewijzigd')
+    if data:
+        page_data['acties'] = data
+    else:
+        page_data['geen_items'] = "Geen open acties"
+    return page_data
+
+
 def build_pagedata_for_project(request, proj, message):
     "bouw het scherm op dat acties bij het project toont"
     project = my.Project.objects.get(pk=proj)

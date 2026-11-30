@@ -49,6 +49,13 @@ def log_out(request):
     return render(request, "logged_out.html", {"next": f"/accounts/login/?next={next_}"})
 
 
+def recent(request, msg=""):
+    """Open actions for all project ordered by last updated, newest first
+    """
+    page_data = core.build_pagedata_for_recent_list(request, msg)
+    return render(request, 'tracker/recent.html', page_data)
+
+
 def new_project(request):
     "Toon het scherm om een nieuw project op te voeren"
     if not request.user.is_authenticated:

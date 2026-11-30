@@ -22,7 +22,8 @@
   </div>
   <div class="clear">&nbsp;</div>
   <div class="col_item"><a href="/">Home</a></div>
-  <div class="col_item"><a href="/{{root}}/">Index</a></div>
+  <div class="col_item"><a href="/recent/">Recent</a></div>
+  <div class="col_item">{% if root %}<a href="/{{root}}/">{% endif %}Project{% if root %}</a>{% endif %}</div>
   <div class="col_item">
     {%if actie%}<a href="/{{root}}/{{actie.id}}/">{%endif%}Actie{%if actie%}</a>{%endif%}
   </div>

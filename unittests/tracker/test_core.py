@@ -635,6 +635,39 @@ def mock_get():
 
 
 @pytest.mark.django_db
+def test_build_pagedata_for_recent_list(monkeypatch):
+    """unittest for core.build_pagedata_for_recent_list
+    """
+    monkeypatch.setattr(testee, 'get_pages', mock_get)
+    monkeypatch.setattr(testee, 'get_appropriate_login_message', lambda *x: 'login_message')
+    monkeypatch.setattr(testee, 'is_admin', lambda *x: False)
+    myuser = auth.User.objects.create(username='me')
+    myproject = my.Project.objects.create(name='first')
+    # mypage = my.Page.objects.create(link='x/', order=1, title='z')
+    mysoort = my.Soort.objects.create(project=myproject, order=0, value='y', title='z')
+    mystatus = my.Status.objects.create(project=myproject, order=0, value=0, title='z')
+    # monkeypatch.setattr(testee, 'determine_readonly', lambda *x: True)
+    request = types.SimpleNamespace(user=myuser)
+    data = testee.build_pagedata_for_recent_list(request, 'message')
+    assert (data['name'], data['title']) == ('ActieReg', 'Recent Issues')
+    assert (data['message'], data['msg'] ) == ('message', '')
+    assert (data['page_titel'], data['geen_items']) == ('recent list', 'Geen open acties')
+    myactie = my.Actie.objects.create(project=myproject, nummer='x', starter=myuser,
+                                      lasteditor=myuser, gewijzigd=1,
+                                      soort=mysoort, status=mystatus, behandelaar=myuser)
+    myactie2 = my.Actie.objects.create(project=myproject, nummer='y', starter=myuser,
+                                       lasteditor=myuser, gewijzigd=2, arch=True,
+                                       soort=mysoort, status=mystatus, behandelaar=myuser)
+    myactie3 = my.Actie.objects.create(project=myproject, nummer='z', starter=myuser,
+                                       lasteditor=myuser, gewijzigd=3,
+                                       soort=mysoort, status=mystatus, behandelaar=myuser)
+    data = testee.build_pagedata_for_recent_list(request, 'message')
+    assert (data['name'], data['title']) == ('ActieReg', 'Recent Issues')
+    assert (data['message'], data['msg'] ) == ('message', '')
+    assert (data['page_titel'], list(data['acties'])) == ('recent list', [myactie3, myactie])
+
+
+@pytest.mark.django_db
 def test_build_pagedata_for_project(monkeypatch):
     """unittest for core.build_pagedata_for_project
     """

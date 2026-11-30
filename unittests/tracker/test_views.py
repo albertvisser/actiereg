@@ -63,6 +63,7 @@ def test_index(monkeypatch):
                        'alle': 3, 'open': 2, 'active': 1, 'arch': 1}],
              'new': [], 'msg': 'massage<br/><br/>login_message', 'who': myuser})
 
+
 def test_log_out(monkeypatch, capsys):
     """unittest for views.log_out
     """
@@ -82,6 +83,25 @@ def test_log_out(monkeypatch, capsys):
                                       {'next': '/accounts/login/?next=volgende'})
     assert capsys.readouterr().out == 'called logout()\n'
 
+
+def test_recent(monkeypatch, capsys):
+    """unittest for views.recent
+    """
+    def mock_build(*args):
+        print('called core.build_pagedata_for_recent_list with args', args)
+        return 'page data'
+    monkeypatch.setattr(views.core, 'get_appropriate_login_message', lambda *x: 'login_message')
+    monkeypatch.setattr(views.core, 'build_pagedata_for_recent_list', mock_build)
+    monkeypatch.setattr(views, 'render', lambda *x: x)
+    request = types.SimpleNamespace(user=auth.AnonymousUser())
+    assert views.recent(request) == (request, 'tracker/recent.html', 'page data')
+    assert capsys.readouterr().out == (
+            f"called core.build_pagedata_for_recent_list with args ({request}, '')\n")
+    assert views.recent(request, 'ahum') == (request, 'tracker/recent.html', 'page data')
+    assert capsys.readouterr().out == (
+            f"called core.build_pagedata_for_recent_list with args ({request}, 'ahum')\n")
+
+
 def test_new_project(monkeypatch, capsys):
     """unittest for views.new_project
     """
@@ -97,6 +117,7 @@ def test_new_project(monkeypatch, capsys):
     request = types.SimpleNamespace(user=myuser)
     assert views.new_project(request) == (request, 'nieuw.html', {'all_users': ['xxx']})
     assert capsys.readouterr().out == 'called core.build_pagedata_for_newproj\n'
+
 
 def test_add_project(monkeypatch, capsys):
     """unittest for views.add_project
@@ -114,6 +135,7 @@ def test_add_project(monkeypatch, capsys):
     assert capsys.readouterr().out == (
             "called core.add_project with args ('new', 'project', ['xxx'], ['yyy'])\n")
 
+
 def test_add_from_doctool(monkeypatch, capsys):
     """unittest for views.add_from_doctool
     """
@@ -130,6 +152,7 @@ def test_add_from_doctool(monkeypatch, capsys):
             f"{views.SITES['doctool']}/1/meld/Project new is aangemaakt met id 2/")
     assert capsys.readouterr().out == (
             f"called core.add_project with args ('new', 'project', [{views.default_admin!r}])\n")
+
 
 def test_show_project(monkeypatch, capsys):
     """unittest for views.show_project
@@ -153,6 +176,7 @@ def test_show_project(monkeypatch, capsys):
     #                                                (request, 'proj', 'login_messageKlik op een'
     #                                                 ' actienummer om de details te bekijken.'))
     # assert capsys.readouterr().out == ""
+
 
 @pytest.mark.django_db
 def test_show_settings(monkeypatch):
@@ -190,6 +214,7 @@ def test_setdesc(monkeypatch, capsys):
     assert views.setdesc(request, myproj.id) == f'/{myproj.id}/settings/'
     assert capsys.readouterr().out == "called core.set_desc\n"
 
+
 @pytest.mark.django_db
 def test_setusers(monkeypatch, capsys):
     """unittest for views.setusers
@@ -209,6 +234,7 @@ def test_setusers(monkeypatch, capsys):
     monkeypatch.setattr(views.core, 'is_admin', lambda *x: True)
     assert views.setusers(request, myproj.id) == f'/{myproj.id}/settings/'
     assert capsys.readouterr().out == "called core.set_users\n"
+
 
 @pytest.mark.django_db
 def test_setadmins(monkeypatch, capsys):
@@ -230,6 +256,7 @@ def test_setadmins(monkeypatch, capsys):
     assert views.setadmins(request, myproj.id) == f'/{myproj.id}/settings/'
     assert capsys.readouterr().out == "called core.set_admins\n"
 
+
 @pytest.mark.django_db
 def test_settabs(monkeypatch, capsys):
     """unittest for views.settabs
@@ -249,6 +276,7 @@ def test_settabs(monkeypatch, capsys):
     monkeypatch.setattr(views.core, 'is_admin', lambda *x: True)
     assert views.settabs(request, myproj.id) == f'/{myproj.id}/settings/'
     assert capsys.readouterr().out == "called core.set_tabs\n"
+
 
 @pytest.mark.django_db
 def test_settypes(monkeypatch, capsys):
@@ -270,6 +298,7 @@ def test_settypes(monkeypatch, capsys):
     assert views.settypes(request, myproj.id) == f'/{myproj.id}/settings/'
     assert capsys.readouterr().out == "called core.set_types\n"
 
+
 @pytest.mark.django_db
 def test_setstats(monkeypatch, capsys):
     """unittest for views.setstats
@@ -289,6 +318,7 @@ def test_setstats(monkeypatch, capsys):
     monkeypatch.setattr(views.core, 'is_admin', lambda *x: True)
     assert views.setstats(request, myproj.id) == f'/{myproj.id}/settings/'
     assert capsys.readouterr().out == "called core.set_stats\n"
+
 
 @pytest.mark.django_db
 def test_show_selection(monkeypatch, capsys):
@@ -314,6 +344,7 @@ def test_show_selection(monkeypatch, capsys):
                                                                'pagedata')
     assert capsys.readouterr().out == (
             f"called core.build_pagedata_for_selection with args ({request}, 1, 'xxx')\n")
+
 
 @pytest.mark.django_db
 def test_setselection(monkeypatch, capsys):
@@ -358,6 +389,7 @@ def test_show_ordering(monkeypatch, capsys):
     assert capsys.readouterr().out == (
             f"called core.build_pagedata_for_ordering with args ({request}, 1)\n")
 
+
 @pytest.mark.django_db
 def test_setordering(monkeypatch, capsys):
     """unittest for views.setordering
@@ -373,6 +405,7 @@ def test_setordering(monkeypatch, capsys):
     request = types.SimpleNamespace(user=myuser)
     assert views.setordering(request, myproj.id) == f'/{myproj.id}/meld/De sortering is gewijzigd./'
     assert capsys.readouterr().out == f"called core.setordering with args ({request}, {myproj.id})\n"
+
 
 @pytest.mark.django_db
 def test_show_search(monkeypatch, capsys):
@@ -391,6 +424,7 @@ def test_show_search(monkeypatch, capsys):
     assert capsys.readouterr().out == (
             f"called core.build_pagedata_for_selection with args ({request}, 1)\n")
 
+
 @pytest.mark.django_db
 def test_show_results(monkeypatch, capsys):
     """unittest for views.show_results
@@ -408,6 +442,7 @@ def test_show_results(monkeypatch, capsys):
     assert capsys.readouterr().out == (
             f"called core.build_pagedata_for_selection with args ({request}, 1)\n")
 
+
 @pytest.mark.django_db
 def test_new_action(monkeypatch):
     """unittest for views.new_action
@@ -420,6 +455,7 @@ def test_new_action(monkeypatch):
     assert views.new_action(request, myproj.id, 'message') == (
             request, 'tracker/details.html', (request, myproj.id, 'new', 'message'))
 
+
 @pytest.mark.django_db
 def test_show_action(monkeypatch):
     """unittest for views.show_action
@@ -431,6 +467,7 @@ def test_show_action(monkeypatch):
     monkeypatch.setattr(views.core, 'build_pagedata_for_detail', lambda *x: x)
     assert views.show_action(request, myproj.id, 'actie', 'message') == (
             request, 'tracker/details.html', (request, myproj.id, 'actie', 'message'))
+
 
 @pytest.mark.django_db
 def test_edit_action(monkeypatch, capsys):
@@ -463,6 +500,7 @@ def test_edit_action(monkeypatch, capsys):
     assert capsys.readouterr().out == ("called core.build_pagedata_for_detail with args"
                                        f" ({request}, 1, 'actie') {{'edit': True}}\n")
 
+
 @pytest.mark.django_db
 def test_add_action(monkeypatch):
     """unittest for views.add_action
@@ -477,6 +515,7 @@ def test_add_action(monkeypatch):
     assert views.add_action(request, project.id) == 'noauth'
     monkeypatch.setattr(views.core, 'is_user', lambda *x: True)
     assert views.add_action(request, project.id) == (request, project, 'nieuw')
+
 
 def test_add_action_from_doctool(monkeypatch, capsys):
     """unittest for views.add_action_from_doctool
@@ -508,6 +547,7 @@ def test_add_action_from_doctool(monkeypatch, capsys):
     assert capsys.readouterr().out == ("called copy_existing_action_from_here with args"
                                        " ('qq', 'x', 'me', 'next')\n")
 
+
 @pytest.mark.django_db
 def test_update_action(monkeypatch):
     """unittest for views.update_action
@@ -523,6 +563,7 @@ def test_update_action(monkeypatch):
     monkeypatch.setattr(views.core, 'is_user', lambda *x: True)
     assert views.update_action(request, project.id, 'actie') == (request, project, 'actie')
 
+
 def test_show_meld(monkeypatch):
     """unittest for views.show_meld
     """
@@ -532,6 +573,7 @@ def test_show_meld(monkeypatch):
     request = types.SimpleNamespace(user=myuser)
     assert views.show_meld(request, 'proj', 'actie', 'melding') == (
             request, 'tracker/tekst.html', (request, 'proj', 'actie', 'meld', 'melding'))
+
 
 def test_show_oorz(monkeypatch):
     """unittest for views.show_oorz
@@ -543,6 +585,7 @@ def test_show_oorz(monkeypatch):
     assert views.show_oorz(request, 'proj', 'actie', 'melding') == (
             request, 'tracker/tekst.html', (request, 'proj', 'actie', 'oorz', 'melding'))
 
+
 def test_show_opl(monkeypatch):
     """unittest for views.show_opl
     """
@@ -552,6 +595,7 @@ def test_show_opl(monkeypatch):
     request = types.SimpleNamespace(user=myuser)
     assert views.show_opl(request, 'proj', 'actie', 'melding') == (
             request, 'tracker/tekst.html', (request, 'proj', 'actie', 'opl', 'melding'))
+
 
 def test_show_verv(monkeypatch):
     """unittest for views.show_verv
@@ -563,6 +607,7 @@ def test_show_verv(monkeypatch):
     assert views.show_verv(request, 'proj', 'actie', 'melding') == (
             request, 'tracker/tekst.html', (request, 'proj', 'actie', 'verv', 'melding'))
 
+
 def test_update_meld(monkeypatch):
     """unittest for views.update_meld
     """
@@ -571,6 +616,7 @@ def test_update_meld(monkeypatch):
     myuser = auth.User.objects.create(username='me')
     request = types.SimpleNamespace(user=myuser)
     assert views.update_meld(request, 'proj', 'actie') == (request, 'proj', 'actie', 'meld')
+
 
 def test_update_oorz(monkeypatch):
     """unittest for views.update_oorz
@@ -581,6 +627,7 @@ def test_update_oorz(monkeypatch):
     request = types.SimpleNamespace(user=myuser)
     assert views.update_oorz(request, 'proj', 'actie') == (request, 'proj', 'actie', 'oorz')
 
+
 def test_update_opl(monkeypatch):
     """unittest for views.update_opl
     """
@@ -590,6 +637,7 @@ def test_update_opl(monkeypatch):
     request = types.SimpleNamespace(user=myuser)
     assert views.update_opl(request, 'proj', 'actie') == (request, 'proj', 'actie', 'opl')
 
+
 def test_update_verv(monkeypatch):
     """unittest for views.update_verv
     """
@@ -598,6 +646,7 @@ def test_update_verv(monkeypatch):
     myuser = auth.User.objects.create(username='me')
     request = types.SimpleNamespace(user=myuser)
     assert views.update_verv(request, 'proj', 'actie') == (request, 'proj', 'actie', 'verv')
+
 
 def test_show_events(monkeypatch):
     """unittest for views.show_events
@@ -614,6 +663,7 @@ def test_show_events(monkeypatch):
     assert views.show_events(request, 'proj', 'actie', msg='melding') == (
             request, 'tracker/voortgang.html', ((request, 'proj', 'actie'), {'msg': 'melding'}))
 
+
 def test_new_event(monkeypatch):
     """unittest for views.new_event
     """
@@ -623,6 +673,7 @@ def test_new_event(monkeypatch):
     request = types.SimpleNamespace(user=myuser)
     assert views.new_event(request, 'proj', 'actie') == (
             request, 'tracker/voortgang.html', ((request, 'proj', 'actie'), {'event': 'nieuw'}))
+
 
 def test_edit_event(monkeypatch):
     """unittest for views.edit_event
@@ -635,6 +686,7 @@ def test_edit_event(monkeypatch):
     assert views.edit_event(request, 'proj', 'actie', 15) == (
             request, 'tracker/details.html', ((request, 'proj', 'actie'), {'event': 15}))
 
+
 def test_add_event(monkeypatch):
     """unittest for views.add_event
     """
@@ -643,6 +695,7 @@ def test_add_event(monkeypatch):
     myuser = auth.User.objects.create(username='me')
     request = types.SimpleNamespace(user=myuser)
     assert views.add_event(request, 'proj', 'actie') == (request, 'proj', 'actie', 'nieuw')
+
 
 def test_update_event(monkeypatch):
     """unittest for views.update_event
